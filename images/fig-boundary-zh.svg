@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"
+     viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">支付服務的五道信任邊界</title>
+<desc id="desc">五條編號箭頭標出支付架構的信任邊界。事件消費端位於支付服務的範圍內。</desc>
+<style>
+text { font-family: 'PingFang TC','Noto Sans TC',sans-serif; fill: #2d3142;
+       text-anchor: middle; dominant-baseline: central; }
+.heading { font-weight: 700; }
+.label { font-weight: 650; }
+.card { fill: #fffdf9; stroke: #2d3142; stroke-width: 2.5; }
+.zone { fill: #f1eeeb; stroke: #2d3142; stroke-width: 2.5; }
+.inner { fill: #f9f7f4; stroke: #2d3142; stroke-width: 2.5; stroke-dasharray: 9 6; }
+.focus { fill: #fcf0e9; stroke: #bf4520; stroke-width: 3; }
+.line { fill: none; stroke: #2d3142; stroke-width: 3;
+        stroke-linecap: round; stroke-linejoin: round; }
+.dashed { stroke-dasharray: 8 7; }
+.reveal { animation: reveal .55s ease-out var(--delay) 1 both; }
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+ markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 Z" fill="#2d3142"/></marker></defs>
+<rect width="1600" height="900" fill="#f9f7f4"/>
+<g>
+<text x="800.0" y="110" font-size="56" class="heading">支付服務的五道信任邊界</text>
+<rect x="685" y="220" width="465" height="520" rx="22" class="focus"/>
+</g>
+<g class="reveal" style="--delay:0.43s">
+<rect x="52" y="256" width="245" height="104" rx="22" class="card"/>
+<text x="174.5" y="308.0" font-size="31" class="label">網際網路用戶端</text>
+</g>
+<g class="reveal" style="--delay:0.86s">
+<rect x="372" y="256" width="230" height="104" rx="22" class="card"/>
+<text x="487.0" y="308.0" font-size="31" class="label">API 閘道</text>
+<path d="M 297 308 L 372 308" class="line" marker-end="url(#arrow)"/>
+<text x="334" y="271" font-size="34" class="">①</text>
+</g>
+<g class="reveal" style="--delay:1.29s">
+<text x="917.5" y="303" font-size="38" class="label">支付服務</text>
+<text x="917.5" y="354" font-size="24" class="">租戶授權由服務負責</text>
+<path d="M 602 308 L 685 308" class="line" marker-end="url(#arrow)"/>
+<text x="643" y="271" font-size="34" class="">②</text>
+</g>
+<g class="reveal" style="--delay:1.72s">
+<rect x="52" y="536" width="245" height="104" rx="22" class="card"/>
+<text x="174.5" y="588.0" font-size="31" class="label">訊息產生端</text>
+<rect x="796" y="536" width="243" height="104" rx="22" class="card"/>
+<text x="917.5" y="588.0" font-size="31" class="label">事件消費端</text>
+<path d="M 297 588 L 796 588" class="line" marker-end="url(#arrow)"/>
+<text x="518" y="549" font-size="34" class="">⑤</text>
+</g>
+<g class="reveal" style="--delay:2.15s">
+<rect x="1260" y="254" width="275" height="104" rx="22" class="card"/>
+<text x="1397.5" y="306.0" font-size="31" class="label">支付業者</text>
+<rect x="1260" y="484" width="275" height="104" rx="22" class="card"/>
+<text x="1397.5" y="536.0" font-size="31" class="label">帳務資料庫</text>
+<path d="M 1150 306 L 1260 306" class="line" marker-end="url(#arrow)"/>
+<text x="1205" y="269" font-size="34" class="">③</text>
+<path d="M 1150 536 L 1260 536" class="line" marker-end="url(#arrow)"/>
+<text x="1205" y="499" font-size="34" class="">④</text>
+<text x="800" y="816" font-size="29" class="">跨過邊界的輸入，預設不受信任</text>
+</g>
+</svg>

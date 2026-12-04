@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f7b6c%27/%3E%3Cpath d=%27M12 46 26 30l8 8 18-22%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>代理寫程式很快，安全審查要怎麼跟上</title>
+<meta name="description" content="OpenAI 資安部署工程師 Vanessa Sauter 談怎麼把代理式安全審查放進開發流程：脈絡寫成檔案、設定範圍與門檻、讓發現可查證。">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="代理寫程式很快，安全審查要怎麼跟上">
+<meta property="og:description" content="OpenAI 資安部署工程師 Vanessa Sauter 談怎麼把代理式安全審查放進開發流程：脈絡寫成檔案、設定範圍與門檻、讓發現可查證。">
+<meta property="og:image" content="https://lushinshang.github.io/codex-security-sdlc/images/og-hero.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="審查員在輸送帶旁檢查一份份程式變更的概念插畫">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="代理寫程式很快，安全審查要怎麼跟上">
+<meta name="twitter:description" content="OpenAI 資安部署工程師 Vanessa Sauter 談怎麼把代理式安全審查放進開發流程：脈絡寫成檔案、設定範圍與門檻、讓發現可查證。">
+<meta name="twitter:image" content="https://lushinshang.github.io/codex-security-sdlc/images/og-hero.jpg">
+<meta property="og:url" content="https://lushinshang.github.io/codex-security-sdlc/">
+<style>
+:root{
+  --bg:#f9f7f4; --surface:#fffdf9; --ink:#1a1a1a; --muted:#5f5b54; --line:#e4dfd6;
+  --accent:#0f7b6c; --accent-ink:#0b5c51; --note:#f0ebe1; --code:#ece6d8; --link:#1f5f99;
+  --card:#fff6e8; --card-line:#e8c99a; --shadow:0 6px 24px rgba(40,30,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --surface:#26241f; --ink:#ece8de; --muted:#aaa497; --line:#3a3730;
+    --accent:#4fc1ad; --accent-ink:#7fd6c6; --note:#2f2c25; --code:#33302a; --link:#8fbde8;
+    --card:#2d2820; --card-line:#5b4a30; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px;z-index:300}
+.skip:focus{left:8px;top:8px}
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc ul{list-style:none;margin:0 auto;padding:0 16px;max-width:1120px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+  white-space:nowrap;-webkit-overflow-scrolling:touch;min-height:52px;align-items:center}
+nav.toc ul::-webkit-scrollbar{display:none}
+nav.toc a{display:inline-block;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;min-height:36px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--note);color:var(--ink)}
+a{color:var(--link);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+header.hero{padding:56px 0 8px;text-align:center}
+.eyebrow{margin:0 0 8px;color:var(--accent-ink);font-weight:700;letter-spacing:0;font-size:14px}
+h1{margin:0 auto 14px;max-width:820px;font-size:clamp(1.7rem,1.2rem + 2vw,2.6rem);line-height:1.3;text-wrap:balance}
+.byline{margin:0 0 6px;color:var(--muted);font-size:14px}
+.video-link{margin:0 0 28px;font-size:14px}
+figure{margin:32px 0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:var(--ar-d,16/9);object-fit:contain;border-radius:12px;
+  box-shadow:var(--shadow);background:var(--surface);cursor:zoom-in}
+@media (max-width:640px){figure picture img{aspect-ratio:var(--ar-m,9/16)}}
+@media (max-width:640px){figure.hero-figure picture img{max-width:300px;margin:0 auto}}
+figure.hero-figure{max-width:720px;margin-left:auto;margin-right:auto}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+p.figcap{margin:-18px auto 1.4em;text-align:center;font-size:14px;color:var(--muted)}
+figcaption{margin:10px auto 0;max-width:720px;font-size:14px;line-height:1.55;color:var(--muted);text-align:center}
+article{max-width:720px;margin:0 auto}
+article figure.section-figure{margin-left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 32px))}
+h2{margin:56px 0 12px;font-size:1.55rem;line-height:1.4;scroll-margin-top:72px;text-wrap:balance;
+  border-left:5px solid var(--accent);padding-left:14px;margin-left:-19px}
+h3{margin:36px 0 8px;font-size:1.2rem;line-height:1.45}
+p{margin:0 0 1.1em}
+ul,ol{margin:0 0 1.2em;padding-left:1.4em}
+li{margin:.35em 0}
+strong{font-weight:700}
+code{background:var(--code);padding:.1em .4em;border-radius:5px;font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
+section.summary-card{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:6px 22px 10px;margin:24px 0 8px;box-shadow:var(--shadow)}
+section.summary-card h2{margin:14px 0 8px;font-size:1.2rem;border-left:0;padding-left:0;margin-left:0}
+section.summary-card p{margin:0 0 .8em;font-size:16.5px}
+ol.takeaways{padding-left:1.6em}
+ol.takeaways li{margin:.8em 0;padding-left:.2em}
+ol.takeaways li::marker{color:var(--accent-ink);font-weight:700}
+ul.sources li{overflow-wrap:anywhere}
+aside.note{background:var(--note);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:0 0 1.6em;font-size:15px;color:var(--ink)}
+aside.note p,aside.note ul{margin:0 0 .6em}
+aside.note ul{padding-left:1.3em}
+figure.diagram{margin:28px 0}
+.mermaid-scroll{overflow-x:auto;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;-webkit-overflow-scrolling:touch}
+.mermaid-scroll pre{margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;color:var(--ink)}
+.mermaid-scroll svg{display:block;margin:0 auto;height:auto;max-width:100%}
+.table-scroll{overflow-x:auto;margin:0 0 1.6em;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.table-scroll table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.table-scroll th,.table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table-scroll th{background:var(--note);font-weight:700}
+.table-scroll tr:last-child td{border-bottom:0}
+.table-scroll td.k{font-weight:600;white-space:nowrap}
+.table-scroll td.nw{white-space:nowrap}
+.table-scroll.wide{margin-left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 32px))}
+@media (max-width:640px){.table-scroll.wide{margin-left:0;transform:none;width:auto}}
+@media (max-width:640px){
+  .table-scroll{overflow-x:visible}
+  .table-scroll table{min-width:0}
+  .table-scroll thead{position:absolute;left:-9999px}
+  .table-scroll tr,.table-scroll td{display:block}
+  .table-scroll tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .table-scroll tr:last-child{border-bottom:0}
+  .table-scroll td{padding:2px 0;border:0}
+  .table-scroll td.k{color:var(--accent-ink);white-space:normal}
+  .table-scroll td.nw{white-space:normal}
+  .table-scroll td::before{content:attr(data-label) "：";font-weight:700;color:var(--muted);font-size:13px}
+}
+
+p.lede{margin:0 auto 10px;max-width:760px;color:var(--muted);font-size:16px;line-height:1.65}
+footer{max-width:720px;margin:64px auto 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.lightbox{display:none;position:fixed;inset:0;z-index:200;background:rgba(20,18,14,.9);align-items:center;justify-content:center;padding:24px}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:96vw;max-height:90vh;width:auto;height:auto;border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.5);background:#fff}
+.lightbox button{position:absolute;top:14px;right:14px;min-width:44px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;
+  background:#fff;color:#222;font-size:15px;cursor:pointer}
+@media (max-width:760px){
+  h2{margin-left:0;border-left:0;padding-left:0;border-top:3px solid var(--accent);padding-top:10px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .page{padding:0 16px 64px}
+  header.hero{padding-top:36px}
+  h2{font-size:1.35rem}
+  section.summary-card{padding:4px 16px 8px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<nav class="toc" aria-label="章節導覽"><ul><li><a href="#sec-1" title="三十秒版">重點</a></li><li><a href="#sec-2" title="為什麼舊的審查節奏撐不住">背景</a></li><li><a href="#sec-3" title="先把系統的事寫成檔案">脈絡檔案</a></li><li><a href="#sec-4" title="自動產生的草稿，要人核對的地方">人工核對</a></li><li><a href="#sec-5" title="看哪裡、多嚴才回報">門檻</a></li><li><a href="#sec-6" title="在哪裡跑">執行方式</a></li><li><a href="#sec-7" title="排進 CI">CI</a></li><li><a href="#sec-8" title="供應鏈：先問碰不碰得到">供應鏈</a></li><li><a href="#sec-9" title="照著做之前：截至 2026 年 12 月 4 日的差異與提醒">差異提醒</a></li><li><a href="#sec-10" title="如果你的團隊要試">實作建議</a></li><li><a href="#sec-11" title="重點結論">結論</a></li><li><a href="#sec-12" title="製作說明">製作說明</a></li><li><a href="#sec-13" title="來源清單">來源</a></li></ul></nav>
+<div class="page">
+<header class="hero">
+<p class="eyebrow">深度導讀</p>
+<h1>代理寫程式很快，安全審查要怎麼跟上</h1>
+<p class="lede">導讀 Vanessa Sauter〈Building security review into your SDLC with Codex Security〉：先把系統的事寫成檔案，再決定看哪裡、多嚴才回報</p>
+<p class="byline">整理：2026-12-04　資料截至 2026-12-04</p>
+</header>
+<main id="main"><article>
+<figure class="hero-figure"><picture><source media="(max-width: 640px)" srcset="images/hero-9x16.webp"><img src="images/hero-16x9.webp" alt="一條輸送帶不斷送來程式變更，一位審查員拿放大鏡逐份查看的概念插畫" width="1664" height="936" loading="eager" style="--ar-d:1664/936;--ar-m:936/1664" tabindex="0" role="button" aria-label="放大圖片：一條輸送帶不斷送來程式變更，一位審查員拿放大鏡逐份查看的概念插畫"></picture><figcaption>概念示意：變更來得比人工審查快。AI 生成概念圖，本文整理。</figcaption></figure>
+<aside class="note"><p>本導讀的分析與撰稿由 AI 模型完成，不是人類分析，也沒有經過人工逐句校稿。模型分工與限制見文末〈製作說明〉。</p></aside>
+<p>一個轉帳 API 的 pull request 加上了三行檢查：收款帳戶必須屬於登入的使用者，否則回 403。看起來很合理。原文附的審查截圖裡，機器人在這三行下面留言：這段只驗了收款方，<strong>沒有驗扣款來源</strong>。已登入的人可以把別人的帳號填進 <code>fromAccountId</code>、自己的填進 <code>toAccountId</code>，把對方的全部可用餘額轉走。</p>
+<figure class="section-figure"><img src="images/shot-github-finding-zh.webp" alt="GitHub pull request 上的安全審查留言，指出扣款前沒有驗證來源帳戶（本文翻譯版）" width="1600" height="1060" loading="lazy" style="--ar-d:1600/1060" tabindex="0" role="button" aria-label="放大圖片：GitHub pull request 上的安全審查留言，指出扣款前沒有驗證來源帳戶（本文翻譯版）"><figcaption>示範用程式碼庫的審查畫面。原介面為英文，本文翻譯。</figcaption></figure>
+<p>這張示範畫面出自 OpenAI 資安部署工程師 Vanessa Sauter 發表在 <a href="https://developers.openai.com/blog/building-security-review-into-your-sdlc-with-codex-security" target="_blank" rel="noopener noreferrer">OpenAI Developers 部落格</a>的文章（2026 年 11 月 23 日）。文章同時有<a href="https://developers.openai.com/zh-Hant/blog/building-security-review-into-your-sdlc-with-codex-security" target="_blank" rel="noopener noreferrer">官方繁中版</a>（AI 翻譯）。它談的是：當程式碼由 AI 代理（agent，能自己讀程式、改程式的 AI）大量產生，安全審查怎麼放進開發流程。</p>
+<section class="summary-card" aria-labelledby="sec-1">
+<h2 id="sec-1">三十秒版</h2>
+<ul><li>Sauter 的出發點：<strong>人工審 PR 的速度，跟不上代理產生與修改程式碼的速度</strong>；應用程式安全得部署同樣速度的代理式流程。</li><li>四項原則：讓代理拿到系統專屬的脈絡、把審查接進開發流程、刻意設定範圍與回報門檻、讓發現可以查證。</li><li>脈絡靠檔案：<code>AGENTS.md</code>、<code>SECURITY.md</code>、威脅模型（threat model）、知識庫各管一件事。</li><li>工具是 OpenAI 的 Codex Security（其程式開發代理 Codex 的安全審查功能）：GitHub 上的自動審查、桌面版、CLI、GitHub Actions。</li><li>想照抄範例前，先看後面的「照著做之前」：有幾處和目前的官方文件、發行紀錄不同。</li></ul>
+</section>
+<h2 id="sec-2">為什麼舊的審查節奏撐不住</h2>
+<p>過去的應用程式安全是配合人的步調排的：實作前審設計、挑風險最高的 pull request 人工看、定期清理漏洞待辦。Sauter 認為代理加快了整個軟體開發生命週期（SDLC，software development life cycle），這套節奏撐不住，安全團隊又需要在提交之前就擋下不安全的程式碼。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-pace-9x16.webp"><img src="images/fig-pace-16x9.webp" alt="人工審查與代理產出兩條速度不同的管線，變更在審查口堆積的概念插畫" width="1664" height="936" loading="lazy" style="--ar-d:1664/936;--ar-m:936/1664" tabindex="0" role="button" aria-label="放大圖片：人工審查與代理產出兩條速度不同的管線，變更在審查口堆積的概念插畫"></picture><figcaption>概念示意：產出端變快，審查口堆積。AI 生成概念圖，本文歸納。</figcaption></figure>
+<p>Sauter 提了四項原則。第一，代理要懂這個系統的資產、信任邊界（trust boundary，跨過去就不能照單全收的那條線）與安全要求，才有辦法評估一項變更。第二，<strong>回饋要在程式還在改的時候就到開發者手上</strong>，所以審查要接到本機、PR 與 CI（持續整合：推上程式後自動跑建置與檢查的流程），並寫清楚什麼時候觸發。第三，範圍與門檻要跟著變更和風險走：差異掃描、元件評估（用路徑掃描）、整庫掃描用途不同，身分驗證和帳務值得更敏感的設定。第四，<strong>報告要能讓人下判斷</strong>：程式位置、推理、嚴重程度、信心水準、修法，還有看了什麼、排除了什麼、延後了什麼。</p>
+<h2 id="sec-3">先把系統的事寫成檔案</h2>
+<p>文章區分四種容易混在一起的東西。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-context-zh-mobile.svg"><img src="images/fig-context-zh.svg" alt="AGENTS.md、SECURITY.md、威脅模型與知識庫四種分工的示意圖" width="1600" height="900" loading="lazy" style="--ar-d:1600/900;--ar-m:900/1600" tabindex="0" role="button" aria-label="放大圖片：AGENTS.md、SECURITY.md、威脅模型與知識庫四種分工的示意圖"></picture><figcaption>四種脈絡檔案的分工。依原文整理，本文繪製。</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table><thead><tr><th scope="col">檔案</th><th scope="col">回答的問題</th><th scope="col">原文舉的內容</th></tr></thead><tbody><tr><td data-label="檔案"><code>AGENTS.md</code></td><td data-label="回答的問題">開發時大家（含代理）要遵守什麼</td><td data-label="原文舉的內容">共用的工程指示，讓期待一致</td></tr><tr><td data-label="檔案"><code>SECURITY.md</code></td><td data-label="回答的問題">組織要怎麼評估、怎麼回報</td><td data-label="原文舉的內容">必須成立的安全條件、要回報的問題、嚴重程度依據、不在範圍的項目</td></tr><tr><td class="k" data-label="檔案">威脅模型</td><td data-label="回答的問題">這個系統實際面對什麼</td><td data-label="原文舉的內容">資產、進入點、攻擊者可控的輸入、信任邊界、身分驗證假設、特權操作、高風險元件</td></tr><tr><td class="k" data-label="檔案">知識庫</td><td data-label="回答的問題">這次掃描還該參考什麼</td><td data-label="原文舉的內容">架構文件、政策、其他威脅模型、運作脈絡</td></tr></tbody></table></div>
+<p><code>AGENTS.md</code>、<code>SECURITY.md</code> 與威脅模型有重疊，作者認為威脅模型通常只是整體安全政策的一部分，並建議威脅模型獨立提交為 <code>docs/security/threat-model.md</code>。範例很短：</p>
+<figure class="codeblock"><div class="mermaid-scroll" tabindex="0" role="group" aria-label="程式碼 markdown（可左右捲動）"><pre><code style="background:none;padding:0;font-size:1em;word-break:normal">&lt;!-- docs/security/threat-model.md --&gt;
+
+# Threat Model
+
+The public API accepts untrusted JSON and file uploads.
+Requests cross from the internet-facing API into internal billing and
+identity services. Attackers are unauthenticated users or compromised
+tenant accounts. Protect tenant data, billing mutations, and service credentials.</code></pre></div><figcaption>原文範例。大意：公開 API 收不受信任的 JSON 與上傳檔案；攻擊者是未登入者或被入侵的租戶帳號；要保護租戶資料、帳務異動與服務憑證。</figcaption></figure>
+<p>對照之下，<code>SECURITY.md</code> 寫的是判斷標準，例如「跨租戶存取算重大（Critical）、單一租戶內的未授權異動算高（High）」，以及「不可能進正式版建置的開發工具不在範圍內」。本文以下的嚴重程度沿用官方繁中的低、中、高、重大。</p>
+<p>知識庫的範例是一份支付服務的脈絡文件，裡面是能拿去對照程式碼的判斷：公開端點經 API 閘道、閘道驗 JWT 的簽章、簽發者與期限，但<strong>租戶授權仍是服務自己的責任</strong>；內部請求用工作負載身分，不能只憑網路位置信任；超過 1,000 英鎊的退款要先有核准紀錄；扣款金額一律由伺服器端的訂單資料計算，用戶端給的數字不可採用。文件最後也列出已知限制，例如 Webhook 重放防護只在單一區域有效。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-boundary-zh-mobile.svg"><img src="images/fig-boundary-zh.svg" alt="支付服務的五道信任邊界：網際網路用戶端到 API 閘道、閘道到支付服務、支付服務到支付業者、支付服務到帳務資料庫、訊息產生端到事件消費端" width="1600" height="900" loading="lazy" style="--ar-d:1600/900;--ar-m:900/1600" tabindex="0" role="button" aria-label="放大圖片：支付服務的五道信任邊界：網際網路用戶端到 API 閘道、閘道到支付服務、支付服務到支付業者、支付服務到帳務資料庫、訊息產生端到事件消費端"></picture><figcaption>範例支付服務的五道信任邊界。依原文知識庫範例繪製。</figcaption></figure>
+<p>掃描時用 <code>--knowledge-base</code> 把它帶進去：</p>
+<figure class="codeblock"><div class="mermaid-scroll" tabindex="0" role="group" aria-label="程式碼 bash（可左右捲動）"><pre><code style="background:none;padding:0;font-size:1em;word-break:normal">npx @openai/codex-security scan . \
+  --knowledge-base docs/security/payment-service-context.md</code></pre></div><figcaption>原文指令。</figcaption></figure>
+<h2 id="sec-4">自動產生的草稿，要人核對的地方</h2>
+<p>威脅模型與安全政策都可以請 Codex 起草。原文給的 prompt 是：</p>
+<figure class="codeblock"><div class="mermaid-scroll" tabindex="0" role="group" aria-label="程式碼 text（可左右捲動）"><pre><code style="background:none;padding:0;font-size:1em;word-break:normal">Generate a $codex-security:threat-model of this repository that covers entry points and untrusted inputs, sensitive data paths, and privileged actions.</code></pre></div><figcaption>原文 prompt；下方附的模型標籤是 GPT-6.1 Sol · Extra High。</figcaption></figure>
+<p>產生後提交到 <code>/docs/security</code>，再到該程式碼庫的 Codex 雲端設定填上路徑。沒有指定的話，Codex 每次安全審查都會重新產生一份。安全政策則用 <code>$define-security-policy</code>，原文示範的政策分成身分驗證與授權、交易與帳本完整性、資料保護、輸入與輸出處理四塊，例如「持有有效的帳號或資源 ID，絕不能當作已授權的證明」。</p>
+<figure class="section-figure"><img src="images/shot-cloud-settings-zh.webp" alt="示範程式碼庫的安全審查設定畫面（本文翻譯版）" width="1600" height="848" loading="lazy" style="--ar-d:1600/848" tabindex="0" role="button" aria-label="放大圖片：示範程式碼庫的安全審查設定畫面（本文翻譯版）"><figcaption>示範程式碼庫的設定，兩個門檻都選「中」：手動審查的預設本來就是中，自動審查的預設則是高。原介面為英文，本文翻譯。</figcaption></figure>
+<p>Sauter 提醒，<strong>要特別盯程式碼本身證明不了的假設</strong>：有沒有補償性控制（別處另有措施擋住同一風險）、哪些責任是跟別的服務分擔的。文中舉 Backstage（開源的內部開發者入口框架）為例：自動產生的威脅模型可能看到身分驗證外掛和目錄外掛跑在不同主機，就認定兩者隔離；但 <a href="https://github.com/backstage/backstage/blob/943687f3db8caebe2a2ec062f0a06b2e5ec531d8/docs/overview/threat-model.md#common-backend-configuration" target="_blank" rel="noopener noreferrer">Backstage 自己的威脅模型</a>說，<strong>只要目錄外掛還能存取身分驗證外掛的資料庫，分開部署並不構成安全邊界</strong>。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-backstage-9x16.webp"><img src="images/fig-backstage-16x9.webp" alt="兩台分開的主機仍連到同一個資料庫，圍欄因此形同虛設的概念插畫" width="1664" height="936" loading="lazy" style="--ar-d:1664/936;--ar-m:936/1664" tabindex="0" role="button" aria-label="放大圖片：兩台分開的主機仍連到同一個資料庫，圍欄因此形同虛設的概念插畫"></picture><figcaption>概念示意：主機分開，資料庫權限仍相通。AI 生成概念圖，本文歸納。</figcaption></figure>
+<p>威脅模型改正之後，原本的架構假設就能當成要求來檢查：看部署設定和授權，確認別的外掛能不能讀寫身分驗證資料。資料庫權限、共用快取或外掛部署位置一變，就重審。進入點、信任邊界、特權操作有變動時，威脅模型也要重看。</p>
+<p>寫得清楚的政策能讓漏洞通報更精準。原文引了 Apache Superset（可連資料庫、跑 SQL、做儀表板的開源 BI 工具）<a href="https://github.com/apache/superset/blob/master/SECURITY.md#async-execution-and-realtime-notifications" target="_blank" rel="noopener noreferrer">安全政策</a>中關於非同步執行的一段，大意是：背景任務只是一個已授權操作的延續，不會另外取得資料存取能力；建立任務前要做和同步路徑一樣的路由層與物件層檢查；當資料列層級安全性、身分模擬或嵌入訪客權杖範圍會影響結果時，工作程序必須用發起者的有效身分執行。有了這條，研究員和代理都能追：誰發起、要什麼資源、排入前驗了什麼、執行時用誰的身分。</p>
+<h2 id="sec-5">看哪裡、多嚴才回報</h2>
+<p>脈絡備好，再來選工具。Sauter 的建議是先選一種流程，拿團隊熟悉的變更試、看結果，等產出的證據用得上再擴大。</p>
+<p>在 GitHub Cloud，安全審查和 Code Review 共用同一個設定介面。兩者問的問題不同：Code Review 問「這個改動會不會壞掉產品或造成嚴重工程問題」，例如控制流程錯誤、資料毀損、相容性破壞；Security Review 對同一份差異專門深挖能否繞過身分驗證與授權、跨租戶存取、注入、不安全的解析、敏感資料外洩。</p>
+<p>回報門檻有兩個。自動審查預設「高」，只把高與重大貼到 PR；手動要求的審查預設「中」。照示範設定畫面的寫法，手動叫審查是在 PR 裡提及 <code>@codex security review</code>。Sauter 的建議是<strong>自動門檻依「團隊能持續調查得完的量」來定</strong>，要針對某個問題追查時，再用手動審查拿更多細節。</p>
+<aside class="note"><p>重點：門檻只決定哪些內容貼到 GitHub，<a href="https://learn.chatgpt.com/docs/security/security-review" target="_blank" rel="noopener noreferrer">完整報告留在 Codex</a>，PR 上沒有留言不等於沒有發現。</p></aside>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-threshold-zh-mobile.svg"><img src="images/fig-threshold-zh.svg" alt="回報門檻的判斷流程：先看觸發方式，再看路徑是否有覆寫，最後決定是否貼到 PR" width="1600" height="900" loading="lazy" style="--ar-d:1600/900;--ar-m:900/1600" tabindex="0" role="button" aria-label="放大圖片：回報門檻的判斷流程：先看觸發方式，再看路徑是否有覆寫，最後決定是否貼到 PR"></picture><figcaption>一個發現會不會貼到 PR。依原文整理，本文繪製。</figcaption></figure>
+<p>門檻還能依路徑覆寫。原文的示範畫面裡，<code>src/**</code> 設為低，<code>.github/workflows/**</code>、<code>package.json</code>、<code>package-lock.json</code> 設為中：</p>
+<figure class="section-figure"><img src="images/shot-path-overrides-zh.webp" alt="依路徑覆寫回報門檻的示範設定（本文翻譯版）" width="1600" height="576" loading="lazy" style="--ar-d:1600/576" tabindex="0" role="button" aria-label="放大圖片：依路徑覆寫回報門檻的示範設定（本文翻譯版）"><figcaption>示範設定。原介面為英文，本文翻譯。</figcaption></figure>
+<p>原文另外用文字舉了一組 Superset 的假設設定，和上圖無關。作者表示自己會讓整個程式碼庫維持「高」，只調低下列路徑：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table><thead><tr><th scope="col">路徑前綴</th><th scope="col">回報最低嚴重程度</th><th scope="col">要注意的理由</th></tr></thead><tbody><tr><td data-label="路徑前綴"><code>superset/security/</code></td><td data-label="回報最低嚴重程度">低</td><td data-label="要注意的理由">集中式授權、訪客權杖、密碼復原、工作階段失效</td></tr><tr><td data-label="路徑前綴"><code>superset/row_level_security/</code></td><td data-label="回報最低嚴重程度">低</td><td data-label="要注意的理由">決定使用者看得到哪些資料列的政策</td></tr><tr><td data-label="路徑前綴"><code>superset/sqllab/</code>、<code>superset/commands/sql_lab/</code></td><td data-label="回報最低嚴重程度">中</td><td data-label="要注意的理由">SQL 執行、查詢授權、結果擷取與匯出</td></tr><tr><td data-label="路徑前綴"><code>superset/embedded/</code></td><td data-label="回報最低嚴重程度">中</td><td data-label="要注意的理由">儀表板嵌入其他應用時的安全邊界</td></tr></tbody></table></div>
+<p>作者的做法是先列出敏感操作（用支付服務的例子就是租戶授權和帳務異動），和負責團隊一起找出對應路徑，<strong>依「漏掉的後果」決定門檻</strong>。</p>
+<h2 id="sec-6">在哪裡跑</h2>
+<p>互動式審查可以在 Codex 桌面版的「安全性」分頁選「變更」掃描，或在專案裡叫用 <code>$codex-security:security-diff-scan</code>。適合的時機是實作細節還在腦中、發現能馬上追的時候。</p>
+<figure class="section-figure"><img src="images/shot-changes-scan-zh.webp" alt="桌面版安全工作台的新掃描畫面，選取「變更」（本文翻譯版）" width="1600" height="1271" loading="lazy" style="--ar-d:1600/1271" tabindex="0" role="button" aria-label="放大圖片：桌面版安全工作台的新掃描畫面，選取「變更」（本文翻譯版）"><figcaption>示範畫面，模型欄為 GPT-5.6 Sol · Extra High。原介面為英文，本文翻譯。</figcaption></figure>
+<p>CLI 用於需要明確指定目標、留下掃描產物或自訂 CI 的情況。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-scope-zh-mobile.svg"><img src="images/fig-scope-zh.svg" alt="三種掃描範圍：差異掃描看提議的變更，路徑掃描看選定元件，整庫掃描看全部" width="1600" height="900" loading="lazy" style="--ar-d:1600/900;--ar-m:900/1600" tabindex="0" role="button" aria-label="放大圖片：三種掃描範圍：差異掃描看提議的變更，路徑掃描看選定元件，整庫掃描看全部"></picture><figcaption>三種範圍各回答不同問題。依原文整理，本文繪製。</figcaption></figure>
+<p>還沒提交的改動，用 <code>--working-tree</code>。原文先設三個變數：</p>
+<figure class="codeblock"><div class="mermaid-scroll" tabindex="0" role="group" aria-label="程式碼 bash（可左右捲動）"><pre><code style="background:none;padding:0;font-size:1em;word-break:normal">northstar_repo=&quot;$(git rev-parse --show-toplevel)&quot;
+northstar_kb=&quot;$northstar_repo/docs/security&quot;
+northstar_results=&quot;$(mktemp -d)&quot;</code></pre></div></figure>
+<figure class="codeblock"><div class="mermaid-scroll" tabindex="0" role="group" aria-label="程式碼 bash（可左右捲動）"><pre><code style="background:none;padding:0;font-size:1em;word-break:normal">npx @openai/codex-security scan &quot;$northstar_repo&quot; \
+  --working-tree \
+  --base HEAD \
+  --knowledge-base &quot;$northstar_repo/SECURITY.md&quot; \
+  --knowledge-base &quot;$northstar_kb&quot; \
+  --output-dir &quot;$northstar_results/working-tree&quot;</code></pre></div><figcaption>節錄原文指令。開跑前先確認工作目錄裡只有想評估的改動。</figcaption></figure>
+<p>審分支或 PR 則用 <code>--diff</code> 加 <code>--head</code>，只評估提議的變更。原文先用 <code>git merge-base</code> 算出兩邊的共同祖先，交給 <code>--diff</code>；掃 PR 時，base 與 head SHA 要從經過驗證的 GitHub 中繼資料取得，本機要有這兩個版本及歷史。原文列的輸出有 <code>report.md</code>、<code>scan-manifest.json</code>、<code>findings.json</code> 和 <code>coverage.json</code>（最後一個見後面的提醒）。</p>
+<p>大型的單一程式碼庫（monorepo）有另一個問題：共用套件改了，即使下游服務的檔案沒動，也可能要一起審。原文要求用現有的歸屬與建置中繼資料，把每個元件對到它的相依、使用者與測試，由 CI 決定要檢查哪些。<strong>這張對應表要組織自己維護，裝上 Codex 不會自動生出來</strong>。要評估多個元件就重複 <code>--path</code>；<code>--path</code> 和 <code>--diff</code> 是不同模式，不能併用；改到共用套件又要看下游時，原文的做法是另外對 PR head 的乾淨 checkout 跑一次路徑掃描，兩份結果分開放。</p>
+<p>GitHub 上既有的 code scanning（GitHub 的程式碼漏洞掃描功能）警示，也能用 <code>import github</code> 匯入、再用 <code>validate</code> 在對應的本機程式碼庫評估，原文的指令註解特別寫明匯入內容一律當資料。這個匯入指令的對象只有 code scanning 警示；Dependabot（GitHub 提醒相依套件漏洞的功能）<a href="https://learn.chatgpt.com/docs/security/cli/reference" target="_blank" rel="noopener noreferrer">走另外的指令</a>，下面的供應鏈一節用技能處理。</p>
+<h2 id="sec-7">排進 CI</h2>
+<p>文中說，這套 CLI 流程也包成了 GitHub Action。下面是每週一次的整庫掃描，節錄步驟部分：</p>
+<figure class="codeblock"><div class="mermaid-scroll" tabindex="0" role="group" aria-label="程式碼 yaml（可左右捲動）"><pre><code style="background:none;padding:0;font-size:1em;word-break:normal">on:
+  workflow_dispatch:
+  schedule:
+    - cron: &quot;23 7 * * 1&quot; # Mondays at 07:23 UTC</code></pre></div><figcaption>節錄：觸發條件（手動，或每週一 07:23 UTC）。</figcaption></figure>
+<figure class="codeblock"><div class="mermaid-scroll" tabindex="0" role="group" aria-label="程式碼 yaml（可左右捲動）"><pre><code style="background:none;padding:0;font-size:1em;word-break:normal">      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: openai/codex-security@3f61e5150981a5087c32e4395bbaa8ce5ce0c3e3 # action-v0.3.0
+        with:
+          model: gpt-5.6-sol
+          effort: high
+        env:
+          OPENAI_API_KEY: ${{ secrets.CODEX_SECURITY_API_KEY }}</code></pre></div><figcaption>節錄原文 workflow。完整版還有 <code>permissions: contents: read</code>，以及在 Ubuntu 安裝 bubblewrap、載入其 AppArmor 設定檔的步驟。</figcaption></figure>
+<p>原文說這類流程也能搬到 GitLab、Bitbucket、Jenkins；<strong>YAML 本身是 GitHub Actions 語法，換平台要改成呼叫 CLI</strong>，並用該平台的方式設定觸發與憑證。</p>
+<h2 id="sec-8">供應鏈：先問碰不碰得到</h2>
+<p>相依套件這一段，Sauter 展示的是 <code>$codex-security:triage-finding</code>：把 Dependabot 回報的漏洞逐一拿回程式碼庫評估，看有沒有路徑碰得到、能不能利用，再列成一張帶理由的清單。</p>
+<figure class="section-figure"><img src="images/shot-dependabot-zh.webp" alt="Dependabot 警示評估結果清單（本文翻譯版）" width="1600" height="936" loading="lazy" style="--ar-d:1600/936" tabindex="0" role="button" aria-label="放大圖片：Dependabot 警示評估結果清單（本文翻譯版）"><figcaption>示範畫面：0 件確認、1 件待檢視、10 件無需處理。右側文字在原截圖即被裁切。原介面為英文，本文翻譯。</figcaption></figure>
+<p>原文拿 Superset 的文件網站工具鏈示範：有一則 <a href="https://github.com/webpack/webpack-dev-server/security/advisories/GHSA-f5vj-f2hx-8m93" target="_blank" rel="noopener noreferrer">webpack-dev-server 安全公告</a>（CVE-2026-14620，嚴重程度中，5.2.5 以下受影響），追相依怎麼經 Docusaurus 帶進來、實際解析到哪個版本、開發、建置與部署流程哪裡會跑到。受審查的<a href="https://github.com/apache/superset/blob/2c275ed0a5b5878a1473408e5479b96adcccb6a8/docs/yarn.lock#L15019-L15021" target="_blank" rel="noopener noreferrer">鎖定檔</a>解析到 5.2.6，正是修補版本。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-triage-zh-mobile.svg"><img src="images/fig-triage-zh.svg" alt="一則相依套件警示從公告、相依路徑、解析版本到結論的驗證流程" width="1600" height="900" loading="lazy" style="--ar-d:1600/900;--ar-m:900/1600" tabindex="0" role="button" aria-label="放大圖片：一則相依套件警示從公告、相依路徑、解析版本到結論的驗證流程"></picture><figcaption>Superset 案例的驗證順序。依原文整理，本文繪製。</figcaption></figure>
+<p>結論的範圍很小。</p>
+<aside class="note"><p>重點：在這個修訂版，文件網站解析到的版本不受這則公告影響。</p></aside>
+<p>關閉警示之前，作者還會把警示列的版本和修訂版跟這份證據核對，並確認實際安裝的套件。</p>
+<p>版本變動時也能觸發掃描。原文第二份 workflow 的名稱是相依套件掃描，讀 YAML 可以看到實際行為：PR 動到根目錄的 <code>package.json</code> 或 <code>package-lock.json</code> 時觸發；遇到來自 fork（別人複製出去的程式碼庫）的 PR，掃描 job 會跳過。它跑的是 <code>scan .</code>，也就是 PR head 版本的整個程式碼庫，再加上 <code>--fail-on-severity high</code>，所以<strong>和這次版本變更無關的高或重大發現也會讓 job 失敗</strong>。結果上傳步驟不論成敗都會執行，artifact（CI 跑完留下的產出檔）保存 7 天。</p>
+<figure class="codeblock"><div class="mermaid-scroll" tabindex="0" role="group" aria-label="程式碼 yaml（可左右捲動）"><pre><code style="background:none;padding:0;font-size:1em;word-break:normal">          &quot;$CODEX_SECURITY_BIN&quot; scan . \
+            --auth api-key \
+            --output-dir &quot;$SCAN_DIR&quot; \
+            --fail-on-severity high \
+            --json &gt; &quot;$RUNNER_TEMP/codex-security.json&quot;</code></pre></div><figcaption>節錄原文第二份 workflow 的掃描步驟。</figcaption></figure>
+<h2 id="sec-9">照著做之前：截至 2026 年 12 月 4 日的差異與提醒</h2>
+<p>以下是本文對照官方文件、發行紀錄與原文範例整理的事項。</p>
+<ul><li><code>coverage.json</code> 要看版本。<a href="https://github.com/openai/codex-security/releases/tag/npm-v0.8.0" target="_blank" rel="noopener noreferrer">npm 0.8.0 發行說明</a>（10 月 28 日）寫明新掃描不再寫出，範圍資訊改看 <code>scan-manifest.json</code>。照原文用不指定版本的 <code>npx</code> 會拿到新版；每週 workflow 釘的 action-v0.3.0 內含的則是 <a href="https://github.com/openai/codex-security/blob/3f61e5150981a5087c32e4395bbaa8ce5ce0c3e3/github-action/runtime/package.json" target="_blank" rel="noopener noreferrer">CLI 0.3.0</a>，早於這項改動。</li><li>PR 差異掃描對工作目錄很嚴格。<a href="https://github.com/openai/codex-security/blob/main/sdk/typescript/docs/cli.md" target="_blank" rel="noopener noreferrer">CLI 文件</a>要求乾淨、完整、而且就停在 <code>--head</code> 版本的 checkout，否則掃描前就拒絕。</li><li><strong>每週 workflow 預設不因發現漏洞而失敗。</strong> 它釘的 <a href="https://github.com/openai/codex-security/blob/3f61e5150981a5087c32e4395bbaa8ce5ce0c3e3/action.yml" target="_blank" rel="noopener noreferrer">action-v0.3.0</a> 中，<code>fail-on-severity</code> 預設 <code>none</code>（掃描器或必要報告處理出錯仍會失敗），<code>upload-artifacts</code> 預設 <code>false</code>（工作摘要與標註仍會產生），沒設 <code>max-cost</code> 就沒有單次費用停損。它只有排程與手動觸發；要擋合併，得讓檢查跑在 PR 上、設門檻，再列為必要檢查。</li><li>GitHub 上的安全審查有方案限制。<a href="https://learn.chatgpt.com/docs/security/security-review" target="_blank" rel="noopener noreferrer">官方文件</a>寫 ChatGPT Enterprise、Business、Edu、Pro 可用，Plus 不可用，會耗用 Codex 額度或 ChatGPT credits；<a href="https://learn.chatgpt.com/docs/third-party/github" target="_blank" rel="noopener noreferrer">另一頁</a>標示為 research preview。</li><li><strong>貼到 PR 的發現，看得到該 PR 的人都看得到。</strong> 同一份官方文件指出發現沿用 PR 的可見性，公開程式碼庫上這就等於公開漏洞描述。</li><li>本文觀察：套件版本沒鎖。相依套件掃描 workflow 把 actions 釘在 commit SHA，安裝 <code>@openai/codex-security</code> 的 <code>npm install</code> 卻沒指定版本。</li><li>示範裡標了兩個不同的模型版本。prompt 下方標 GPT-6.1 Sol，掃描畫面與 workflow 是 GPT-5.6 Sol；後者也是 action-v0.3.0 的 <code>model</code> 預設值。原文沒有解釋差別。</li></ul>
+<h2 id="sec-10">如果你的團隊要試</h2>
+<p>以下是本文依原文歸納並加上的建議。</p>
+<ol class="takeaways"><li>挑一兩個關鍵程式碼庫，先寫 <code>SECURITY.md</code> 與威脅模型。支付服務範例可以當樣板，寫的時候讓每一條都能拿去對照程式碼。</li><li><strong>起草後找熟系統的人核對跨服務的假設</strong>，特別是資料庫權限、快取、部署位置。</li><li>這些檔案決定了審查標準，改它等於改規則，建議納入必要審核人（這是本文建議，原文沒有提）。</li><li>先讓結果只供參考。<a href="https://learn.chatgpt.com/docs/security/cli/ci" target="_blank" rel="noopener noreferrer">官方 CI 文件</a>也建議看過發現、涵蓋範圍、費用與時間之後，再決定哪些結果要擋合併；文件並提醒掃描未完成時可能回報零發現，完整度要另外看。</li><li>CI 裡只掃描信任的程式碼庫與變更；掃描要用的 API key 只給掃描步驟，與掃描無關的憑證和部署步驟放到別的 job（後者是同一份官方文件的建議）。</li></ol>
+<h2 id="sec-11">重點結論</h2>
+<p>作者認為，代理寫的程式碼愈多，安全團隊愈需要提供文件、設定與審查機制，讓代理能跨整個程式碼庫推理，並在可能提交不安全的程式碼時強制檢查。<strong>起點是少數關鍵程式碼庫</strong>：提交威脅模型與政策，再回頭看 PR 上的審查，判斷代理對企業脈絡和程式碼的推理準不準；有信心之後才擴大。</p>
+<aside class="note"><p>重點：原文沒有提供偵測率或誤報率數字，所以「準不準」得用你自己的程式碼庫回答。</p></aside>
+<h2 id="sec-12">製作說明</h2>
+<p>本導讀由 AI 模型完成，不是人類分析，未經人工逐句校稿：Claude Sonnet 5.5 統籌、撰稿與審稿，另用 Gemini（經 agy CLI）與 GPT 系列（經 codex CLI）查核、翻譯截圖與生圖。截圖翻譯版與示意圖非原文所附；程式碼為節錄。未實際安裝或執行 Codex Security。</p>
+<h2 id="sec-13">來源清單</h2>
+<ul class="sources"><li><a href="https://developers.openai.com/blog/building-security-review-into-your-sdlc-with-codex-security" target="_blank" rel="noopener noreferrer">Building security review into your SDLC with Codex Security</a>：Vanessa Sauter，OpenAI Developers，2026-11-23</li><li><a href="https://developers.openai.com/zh-Hant/blog/building-security-review-into-your-sdlc-with-codex-security" target="_blank" rel="noopener noreferrer">官方繁中版</a>：AI 翻譯</li><li><a href="https://learn.chatgpt.com/docs/security/security-review" target="_blank" rel="noopener noreferrer">Codex Security Review 文件</a></li><li><a href="https://learn.chatgpt.com/docs/third-party/github" target="_blank" rel="noopener noreferrer">Codex 與 GitHub 文件</a></li><li><a href="https://learn.chatgpt.com/docs/security/cli/reference" target="_blank" rel="noopener noreferrer">Codex Security CLI 參考</a></li><li><a href="https://learn.chatgpt.com/docs/security/cli/ci" target="_blank" rel="noopener noreferrer">Codex Security CI/CD 概觀</a></li><li><a href="https://github.com/openai/codex-security/blob/main/sdk/typescript/docs/cli.md" target="_blank" rel="noopener noreferrer">openai/codex-security CLI 文件</a></li><li><a href="https://github.com/openai/codex-security/releases/tag/npm-v0.8.0" target="_blank" rel="noopener noreferrer">npm 0.8.0 發行說明</a></li><li><a href="https://github.com/openai/codex-security/blob/3f61e5150981a5087c32e4395bbaa8ce5ce0c3e3/action.yml" target="_blank" rel="noopener noreferrer">action-v0.3.0 的 action.yml</a></li><li><a href="https://github.com/backstage/backstage/blob/943687f3db8caebe2a2ec062f0a06b2e5ec531d8/docs/overview/threat-model.md" target="_blank" rel="noopener noreferrer">Backstage 威脅模型</a></li><li><a href="https://github.com/apache/superset/blob/master/SECURITY.md" target="_blank" rel="noopener noreferrer">Apache Superset SECURITY.md</a></li><li><a href="https://github.com/apache/superset/blob/2c275ed0a5b5878a1473408e5479b96adcccb6a8/docs/yarn.lock#L15019-L15021" target="_blank" rel="noopener noreferrer">Superset docs/yarn.lock</a></li><li><a href="https://github.com/webpack/webpack-dev-server/security/advisories/GHSA-f5vj-f2hx-8m93" target="_blank" rel="noopener noreferrer">webpack-dev-server 公告 GHSA-f5vj-f2hx-8m93</a></li></ul>
+</article></main>
+<footer>
+<p>本頁為對 OpenAI Developers 公開文章的非官方導讀。研究、寫作、查證、審稿、截圖翻譯與插圖皆由 AI 模型完成，並非人類分析，未經人工逐句校稿（見文末〈製作說明〉）。內容資料截至 2026-12-04。</p>
+</footer>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><button type="button" aria-label="關閉放大檢視">關閉（Esc）</button><img src="" alt=""></div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'), big=box.querySelector('img'), btn=box.querySelector('button'), last=null;
+  function open(img){last=img;big.src=img.currentSrc||img.src;big.alt=img.alt;box.classList.add('is-open');btn.focus();}
+  function close(){box.classList.remove('is-open');big.removeAttribute('src');if(last){last.focus();}}
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){open(img);});
+    img.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(img);}});
+  });
+  box.addEventListener('click',function(e){if(e.target===box||e.target===btn){close();}});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('is-open'))return;
+    if(e.key==='Escape'){close();}
+    if(e.key==='Tab'){e.preventDefault();btn.focus();}
+  });
+})();
+</script>
+</body>
+</html>

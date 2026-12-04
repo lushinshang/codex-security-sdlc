@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1600"
+     viewBox="0 0 900 1600" role="img" aria-labelledby="title desc">
+<title id="title">Superset 案例：一則警示的驗證</title>
+<desc id="desc">依序核對安全公告、相依路徑、鎖定檔與安裝流程，再形成結論。</desc>
+<style>
+text { font-family: 'PingFang TC','Noto Sans TC',sans-serif; fill: #2d3142;
+       text-anchor: middle; dominant-baseline: central; }
+.heading { font-weight: 700; }
+.label { font-weight: 650; }
+.card { fill: #fffdf9; stroke: #2d3142; stroke-width: 2.5; }
+.zone { fill: #f1eeeb; stroke: #2d3142; stroke-width: 2.5; }
+.inner { fill: #f9f7f4; stroke: #2d3142; stroke-width: 2.5; stroke-dasharray: 9 6; }
+.focus { fill: #fcf0e9; stroke: #bf4520; stroke-width: 3; }
+.line { fill: none; stroke: #2d3142; stroke-width: 3;
+        stroke-linecap: round; stroke-linejoin: round; }
+.dashed { stroke-dasharray: 8 7; }
+.reveal { animation: reveal .55s ease-out var(--delay) 1 both; }
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+ markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 Z" fill="#2d3142"/></marker></defs>
+<rect width="900" height="1600" fill="#f9f7f4"/>
+<g>
+<text x="450.0" y="105" font-size="48" class="heading">Superset 案例：一則警示的驗證</text>
+</g>
+<g class="reveal" style="--delay:0.43s">
+<rect x="118" y="205" width="664" height="165" rx="22" class="card"/>
+<text x="450.0" y="261.0" font-size="39" class="label">安全公告</text>
+<text x="450.0" y="314.0" font-size="32" class="">5.2.5 以下受影響</text>
+</g>
+<g class="reveal" style="--delay:0.86s">
+<path d="M 450 370 L 450 455" class="line" marker-end="url(#arrow)"/>
+<rect x="118" y="455" width="664" height="165" rx="22" class="card"/>
+<text x="450.0" y="511.0" font-size="39" class="label">追相依路徑</text>
+<text x="450.0" y="564.0" font-size="32" class="">經 Docusaurus 帶入</text>
+</g>
+<g class="reveal" style="--delay:1.29s">
+<path d="M 450 620 L 450 705" class="line" marker-end="url(#arrow)"/>
+<rect x="118" y="705" width="664" height="165" rx="22" class="card"/>
+<text x="450.0" y="761.0" font-size="39" class="label">查鎖定檔</text>
+<text x="450.0" y="814.0" font-size="32" class="">解析到 5.2.6</text>
+</g>
+<g class="reveal" style="--delay:1.72s">
+<path d="M 450 870 L 450 955" class="line" marker-end="url(#arrow)"/>
+<rect x="118" y="955" width="664" height="165" rx="22" class="card"/>
+<text x="450.0" y="1011.0" font-size="39" class="label">沿流程確認</text>
+<text x="450.0" y="1064.0" font-size="32" class="">開發、建置、部署</text>
+</g>
+<g class="reveal" style="--delay:2.15s">
+<path d="M 450 1120 L 450 1205" class="line" marker-end="url(#arrow)"/>
+<rect x="118" y="1205" width="664" height="165" rx="22" class="focus"/>
+<text x="450.0" y="1261.0" font-size="39" class="label">結論</text>
+<text x="450.0" y="1314.0" font-size="32" class="">此修訂版的版本不受影響</text>
+<text x="450" y="1502" font-size="35" class="">關閉警示前，再核對實際安裝版本</text>
+</g>
+</svg>

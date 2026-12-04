@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1600"
+     viewBox="0 0 900 1600" role="img" aria-labelledby="title desc">
+<title id="title">審查脈絡寫成檔案</title>
+<desc id="desc">工程指示、安全政策、威脅模型與知識庫分別提供審查脈絡。</desc>
+<style>
+text { font-family: 'PingFang TC','Noto Sans TC',sans-serif; fill: #2d3142;
+       text-anchor: middle; dominant-baseline: central; }
+.heading { font-weight: 700; }
+.label { font-weight: 650; }
+.card { fill: #fffdf9; stroke: #2d3142; stroke-width: 2.5; }
+.zone { fill: #f1eeeb; stroke: #2d3142; stroke-width: 2.5; }
+.inner { fill: #f9f7f4; stroke: #2d3142; stroke-width: 2.5; stroke-dasharray: 9 6; }
+.focus { fill: #fcf0e9; stroke: #bf4520; stroke-width: 3; }
+.line { fill: none; stroke: #2d3142; stroke-width: 3;
+        stroke-linecap: round; stroke-linejoin: round; }
+.dashed { stroke-dasharray: 8 7; }
+.reveal { animation: reveal .55s ease-out var(--delay) 1 both; }
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+ markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 Z" fill="#2d3142"/></marker></defs>
+<rect width="900" height="1600" fill="#f9f7f4"/>
+<g>
+<text x="450.0" y="105" font-size="48" class="heading">審查脈絡寫成檔案</text>
+</g>
+<g class="reveal" style="--delay:0.43s">
+<rect x="90" y="235" width="625" height="136" rx="22" class="card"/>
+<text x="402.5" y="276.5" font-size="39" class="label">AGENTS.md</text>
+<text x="402.5" y="329.5" font-size="32" class="">共用的工程指示</text>
+</g>
+<g class="reveal" style="--delay:0.86s">
+<rect x="90" y="500" width="625" height="136" rx="22" class="focus"/>
+<text x="402.5" y="541.5" font-size="39" class="label">SECURITY.md</text>
+<text x="402.5" y="594.5" font-size="32" class="">怎麼評估、怎麼回報</text>
+</g>
+<g class="reveal" style="--delay:1.29s">
+<rect x="90" y="790" width="625" height="136" rx="22" class="focus"/>
+<text x="402.5" y="831.5" font-size="39" class="label">威脅模型</text>
+<text x="402.5" y="884.5" font-size="32" class="">系統實際面對什麼</text>
+<path d="M 402.5 636 L 402.5 790" class="line dashed"/>
+<rect x="206" y="687" width="393" height="52" rx="22" class="inner"/>
+<text x="402.5" y="713" font-size="32" class="">通常是政策的一部分</text>
+</g>
+<g class="reveal" style="--delay:1.72s">
+<rect x="90" y="1055" width="625" height="136" rx="22" class="card"/>
+<text x="402.5" y="1096.5" font-size="39" class="label">知識庫</text>
+<text x="402.5" y="1149.5" font-size="32" class="">單次掃描的參考文件</text>
+</g>
+<g class="reveal" style="--delay:2.15s">
+<path d="M 715 303 L 797 303" class="line"/>
+<path d="M 715 568 L 797 568" class="line"/>
+<path d="M 715 858 L 797 858" class="line"/>
+<path d="M 715 1123 L 797 1123" class="line"/>
+<path d="M 797 303 L 797 1452 L 714 1452" class="line" marker-end="url(#arrow)"/>
+<rect x="90" y="1380" width="624" height="144" rx="22" class="card"/>
+<text x="402.0" y="1452.0" font-size="39" class="label">Codex 安全審查</text>
+</g>
+</svg>
